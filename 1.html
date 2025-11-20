@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Café de PARIS | Tokyo</title>
+    
+    <!-- 字体：Montserrat (标题) + Noto Sans JP (正文) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- 图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. 核心变量 (Coke Style + Layout Config) --- */
+        :root {
+            --color-black: #000000;
+            --color-blue: #004488; /* 品牌蓝 */
+            --color-bg: #f7f7f7;   /* 浅灰背景，提升卡片对比度 */
+            --color-white: #ffffff;
+            
+            /* 关键：Coke风格的大圆角 */
+            --radius-card: 32px; 
+            --radius-btn: 50px; /* 胶囊按钮 */
+            
+            /* 关键：高级感阴影 */
+            --shadow-card: 0 20px 40px rgba(0,0,0,0.08);
+            
+            --font-en: 'Montserrat', sans-serif;
+            --font-jp: 'Noto Sans JP', sans-serif;
+        }
+
+        /* --- 2. 基础设置 --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: var(--font-jp);
+            background-color: var(--color-bg);
+            color: var(--color-black);
+            line-height: 1.8;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-en);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        ul { list-style: none; }
+
+        /* 通用容器 */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+        
+        /* 标题样式 */
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 60px;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        /* 按钮系统 (胶囊形) */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 36px;
+            border-radius: var(--radius-btn);
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: var(--font-en);
+            cursor: pointer;
+        }
+        .btn-black {
+            background: var(--color-black);
+            color: var(--color-white);
+            border: 2px solid var(--color-black);
+        }
+        .btn-black:hover {
+            background: transparent;
+            color: var(--color-black);
+            transform: translateY(-3px);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--color-black);
+            border: 2px solid var(--color-black);
+        }
+        .btn-outline:hover {
+            background: var(--color-black);
+            color: var(--color-white);
+        }
+
+        /* --- 3. 头部 (还原设计图布局) --- */
+        header {
+            background: var(--color-white);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+        }
+
+        .logo { font-family: var(--font-en); font-size: 26px; font-weight: 800; }
+        .logo span { color: var(--color-blue); font-weight: 600; font-style: italic; }
+
+        .nav-menu { display: flex; gap: 30px; }
+        .nav-menu a { font-weight: 700; font-size: 14px; position: relative; }
+        .nav-menu a::after { content:''; position: absolute; bottom:-5px; left:0; width:0; height:2px; background:black; transition:0.3s; }
+        .nav-menu a:hover::after { width: 100%; }
+
+        .header-right { display: flex; gap: 15px; align-items: center; }
+        .btn-sm { padding: 10px 24px; font-size: 12px; } /* 头部专用小按钮 */
+
+        /* --- 4. 轮播图 (还原设计图Hero) --- */
+        .hero-slider {
+            position: relative;
+            width: 100%;
+            height: 600px; /* 还原大图高度 */
+            overflow: hidden;
+            background: #000;
+        }
+        .slide-track {
+            display: flex;
+            width: 300%;
+            height: 100%;
+            animation: slideAnimation 18s infinite cubic-bezier(0.45, 0, 0.55, 1);
+        }
+        .slide { width: 33.333%; height: 100%; position: relative; }
+        .slide img { opacity: 0.8; } /* 稍微变暗，增加质感 */
+        
+        /* 文字叠加 */
+        .hero-text {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            z-index: 2;
+            width: 100%;
+        }
+        .hero-text h2 { font-size: 4rem; margin-bottom: 20px; text-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+
+        @keyframes slideAnimation {
+            0%, 25% { transform: translateX(0); }
+            33%, 58% { transform: translateX(-33.333%); }
+            66%, 91% { transform: translateX(-66.666%); }
+            100% { transform: translateX(0); }
+        }
+
+        /* --- 5. 季节限定 (双列布局 + Coke卡片风格) --- */
+        .section { padding: 100px 0; }
+        
+        .seasonal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        
+        .card {
+            background: var(--color-white);
+            border-radius: var(--radius-card); /* 圆角 32px */
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.4s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover { transform: translateY(-10px); }
+        
+        .card-img-box { height: 350px; width: 100%; }
+        .card-body { padding: 40px; flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+        .card h3 { font-size: 1.8rem; margin-bottom: 15px; }
+        .card p { color: #666; margin-bottom: 30px; flex: 1; }
+        
+        /* 链接样式 */
+        .link-arrow { font-weight: 700; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+        .link-arrow i { transition: 0.3s; background: black; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+        .link-arrow:hover i { transform: translateX(5px); }
+
+        /* --- 6. 菜单 (8宫格布局 + Coke圆角) --- */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .menu-item {
+            background: var(--color-white);
+            border-radius: var(--radius-card);
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 1 / 1;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+        .menu-item img { transition: transform 0.6s ease; }
+        .menu-item:hover img { transform: scale(1.1); }
+        /* 悬浮标签 */
+        .menu-tag {
+            position: absolute;
+            bottom: 20px; left: 20px;
+            background: var(--color-white);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* --- 7. 活动 (错位叠加布局 + Coke风格) --- */
+        .event-wrapper { display: flex; flex-direction: column; gap: 120px; }
+        
+        .event-row {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        .event-row.reverse { flex-direction: row-reverse; }
+        
+        /* 图片层 */
+        .event-img {
+            width: 60%;
+            height: 500px;
+            border-radius: var(--radius-card);
+            object-fit: cover;
+            box-shadow: var(--shadow-card);
+        }
+        
+        /* 文字卡片层 (叠加) */
+        .event-card {
+            width: 45%;
+            background: var(--color-white);
+            padding: 60px;
+            border-radius: var(--radius-card);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.15); /* 更深的阴影以突出层级 */
+            z-index: 2;
+            /* 关键：负边距实现重叠 */
+            margin-left: -10%; 
+        }
+        .reverse .event-card { margin-left: 0; margin-right: -10%; }
+        
+        .event-card h3 { font-size: 2rem; margin-bottom: 20px; }
+        .event-card p { color: #555; margin-bottom: 30px; }
+
+        /* --- 8. 店铺列表 (3列布局) --- */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        .shop-card {
+            background: var(--color-white);
+            border-radius: var(--radius-card);
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            text-align: center;
+            transition: 0.3s;
+        }
+        .shop-card:hover { transform: translateY(-5px); }
+        .shop-img { height: 250px; }
+        .shop-info { padding: 30px; }
+        .shop-info h3 { margin-bottom: 10px; font-size: 1.4rem; }
+        .shop-info p { font-size: 13px; color: #777; margin-bottom: 20px; }
+
+        /* --- 9. Footer (黑色) --- */
+        footer {
+            background: var(--color-black);
+            color: var(--color-white);
+            padding: 80px 0;
+            margin-top: 80px;
+            border-top-left-radius: 40px; /* 顶部圆角 */
+            border-top-right-radius: 40px;
+        }
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .footer-logo { font-family: var(--font-en); font-size: 2rem; font-weight: 800; margin-bottom: 30px; }
+        .socials a { color: white; margin: 0 15px; font-size: 24px; transition: 0.3s; }
+        .socials a:hover { color: var(--color-blue); }
+        .copyright { margin-top: 40px; font-size: 12px; color: #666; }
+
+        /* --- 10. Modal (圆润版) --- */
+        .modal {
+            display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6); backdrop-filter: blur(8px);
+            align-items: center; justify-content: center;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: #fff; width: 90%; max-width: 900px;
+            border-radius: 40px; /* 极致圆角 */
+            overflow: hidden; display: flex;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.3);
+            animation: modalPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes modalPop { from{transform: scale(0.9); opacity: 0;} to{transform: scale(1); opacity: 1;} }
+        .modal-map { flex: 1; height: 500px; }
+        .modal-info { flex: 0 0 350px; padding: 40px; display: flex; flex-direction: column; justify-content: center; }
+
+        /* --- 移动端适配 --- */
+        @media (max-width: 768px) {
+            header { padding: 15px 20px; }
+            .nav-menu { display: none; } /* 简化手机端 */
+            .hero-slider { height: 400px; }
+            .hero-text h2 { font-size: 2.5rem; }
+            
+            .seasonal-grid, .menu-grid, .shop-grid { grid-template-columns: 1fr; }
+            .menu-grid { grid-template-columns: 1fr 1fr; }
+            
+            /* 手机端取消错位叠加，改为垂直排列 */
+            .event-row, .event-row.reverse { flex-direction: column; gap: 0; margin-bottom: 40px; }
+            .event-img { width: 100%; height: 300px; border-radius: 20px; margin-bottom: -40px; z-index: 1; }
+            .event-card { width: 90%; margin: 0 auto; z-index: 2; padding: 30px; margin-bottom: 20px; }
+            
+            .modal-content { flex-direction: column; height: 90vh; overflow-y: scroll; }
+            .modal-map { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Header: 还原布局 (Logo左, Nav中, Action右) -->
+    <header>
+        <div class="logo">Café <span>de</span> PARIS</div>
+        <nav class="nav-menu">
+            <a href="#seasonal">Seasonal</a>
+            <a href="#menu">Menu</a>
+            <a href="#events">Events</a>
+            <a href="#shops">Shops</a>
+        </nav>
+        <div class="header-right">
+            <a href="#" class="btn btn-black btn-sm">予約</a>
+            <a href="#" class="btn btn-outline btn-sm"><i class="fas fa-phone"></i></a>
+        </div>
+    </header>
+
+    <!-- 2. Hero Slider: 还原轮播图 -->
+    <div class="hero-slider">
+        <div class="slide-track">
+            <div class="slide">
+                <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1920&q=80" alt="Interior">
+                <div class="hero-text"><h2>Parisian Soul,<br>Tokyo Vibe.</h2></div>
+            </div>
+            <div class="slide">
+                <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1920&q=80" alt="Coffee">
+                <div class="hero-text"><h2>Hand Drip<br>Every Morning.</h2></div>
+            </div>
+            <div class="slide">
+                <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1920&q=80" alt="Food">
+                <div class="hero-text"><h2>Freshly Baked<br>Croissant.</h2></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 季节限定: 还原双列布局 -->
+    <section id="seasonal" class="section container">
+        <h2 class="section-title">Seasonal Menu</h2>
+        <div class="seasonal-grid">
+            <div class="card">
+                <div class="card-img-box"><img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80" alt="Cake"></div>
+                <div class="card-body">
+                    <h3>Strawberry Shortcake</h3>
+                    <p>ふんわりしたスポンジ生地に、軽い口どけの生クリームと、みずみずしいいちごを合わせた定番のショートケーキ。</p>
+                    <a href="#" class="link-arrow">詳しく見る <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-img-box"><img src="https://images.unsplash.com/photo-1484723091739-30a097e8f929?auto=format&fit=crop&w=800&q=80" alt="Toast"></div>
+                <div class="card-body">
+                    <h3>Honey Butter Toast</h3>
+                    <p>厚切りトーストにバターをのせ、じっくり焼き上げました。外はサクッ、中はふんわり。</p>
+                    <a href="#" class="link-arrow">詳しく見る <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. 菜单: 还原8宫格布局 -->
+    <section id="menu" class="section container">
+        <h2 class="section-title">Our Menu</h2>
+        <div class="menu-grid">
+            <div class="menu-item"><img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=500&q=80"><div class="menu-tag">Coffee</div></div>
+            <div class="menu-item"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80"><div class="menu-tag">Burger</div></div>
+            <div class="menu-item"><img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=500&q=80"><div class="menu-tag">Pasta</div></div>
+            <div class="menu-item"><img src="https://images.unsplash.com/photo-1555507036-ab1f40388085?auto=format&fit=crop&w=500&q=80"><div class="menu-tag">Bakery</div></div>
+            <div class="menu-item"><img src="https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=500&q=80"><div class="menu-tag">Soup</div></div>
+            <div class="menu-item"><img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=500&q=80"><div class="menu-tag">Salad</div></div>
+            <div class="menu-item"><img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80"><div class="menu-tag">Sandwich</div></div>
+            <div class="menu-item"><img src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=500&q=80"><div class="menu-tag">Beans</div></div>
+        </div>
+        <div style="text-align: center; margin-top: 50px;">
+            <a href="#" class="btn btn-black">View Full Menu</a>
+        </div>
+    </section>
+
+    <!-- 5. 活动: 还原错位叠加布局 -->
+    <section id="events" class="section container">
+        <h2 class="section-title">What's New</h2>
+        <div class="event-wrapper">
+            <!-- Event 1 -->
+            <div class="event-row">
+                <img class="event-img" src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1200&q=80" alt="Event">
+                <div class="event-card">
+                    <h3>Instagram Campaign</h3>
+                    <p>お店の写真を Instagram に投稿して、ハッシュタグ #cafedeparis をつけていただくとクッキー1つプレゼント！</p>
+                    <a href="#" class="btn btn-outline">Join Now</a>
+                </div>
+            </div>
+            <!-- Event 2 (Reverse) -->
+            <div class="event-row reverse">
+                <img class="event-img" src="https://images.unsplash.com/photo-1459755486867-b55449bb39ff?auto=format&fit=crop&w=1200&q=80" alt="Coffee">
+                <div class="event-card">
+                    <h3>Morning Coffee Club</h3>
+                    <p>毎週金曜日の朝は、バリスタによる無料のカッピング体験会を開催しています。初心者の方も大歓迎。</p>
+                    <a href="#" class="btn btn-outline">Read More</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. 店铺一览: 还原3列布局 -->
+    <section id="shops" class="section container">
+        <h2 class="section-title">Locations</h2>
+        <div class="shop-grid">
+            <!-- Shibuya -->
+            <div class="shop-card">
+                <div class="shop-img"><img src="https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=600&q=80"></div>
+                <div class="shop-info">
+                    <h3>Shibuya</h3>
+                    <p>The heart of Tokyo. Open terrace available.</p>
+                    <button class="btn btn-black" style="width:100%" onclick="openModal('shibuya')">Details</button>
+                </div>
+            </div>
+            <!-- Shinjuku -->
+            <div class="shop-card">
+                <div class="shop-img"><img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=600&q=80"></div>
+                <div class="shop-info">
+                    <h3>Shinjuku</h3>
+                    <p>Quiet space for work. Free Wi-Fi.</p>
+                    <button class="btn btn-black" style="width:100%" onclick="openModal('shinjuku')">Details</button>
+                </div>
+            </div>
+            <!-- Daikanyama -->
+            <div class="shop-card">
+                <div class="shop-img"><img src="https://images.unsplash.com/photo-1485182708500-e8f1f318ba72?auto=format&fit=crop&w=600&q=80"></div>
+                <div class="shop-info">
+                    <h3>Daikanyama</h3>
+                    <p>Relaxing atmosphere with greenery.</p>
+                    <button class="btn btn-black" style="width:100%" onclick="openModal('daikanyama')">Details</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Footer: 还原布局 -->
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-logo">Café <span>de</span> PARIS</div>
+            <div class="socials">
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+            </div>
+            <p class="copyright">© 2025 The Cafe de Paris Company. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Modal (保持功能) -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-map">
+                <iframe id="mapFrame" src="" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+            <div class="modal-info">
+                <h2 id="modalTitle" style="margin-bottom: 20px; font-size: 2rem;">Store Name</h2>
+                <p id="modalAddr" style="color: #666; margin-bottom: 30px;">Address</p>
+                <ul style="margin-bottom: 30px; font-weight: 500;">
+                    <li style="margin-bottom: 10px;"><i class="far fa-clock" style="width: 20px;"></i> 10:00 - 22:00</li>
+                    <li><i class="fas fa-wifi" style="width: 20px;"></i> Free Wi-Fi Available</li>
+                </ul>
+                <button class="btn btn-black" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal Script
+        const shops = {
+            'shibuya': { title: 'Shibuya Crossing', addr: '1-1-1 Udagawacho, Shibuya-ku', map: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3241.747!2d139.699!3d35.658!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzXCsDM5JzMwLjkiTiAxMznCsDQxJzU3LjYiRQ!5e0!3m2!1sen!2sjp' },
+            'shinjuku': { title: 'Shinjuku Garden', addr: '3-3-3 Shinjuku, Shinjuku-ku', map: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3240.828!2d139.699!3d35.681!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzXCsDQwJzUyLjUiTiAxMznCsDQxJzU3LjYiRQ!5e0!3m2!1sen!2sjp' },
+            'daikanyama': { title: 'Daikanyama Terrace', addr: '10-1 Daikanyamacho, Shibuya-ku', map: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3241.899!2d139.703!3d35.654!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzXCsDM5JzE3LjUiTiAxMznCsDQyJzEyLjEiRQ!5e0!3m2!1sen!2sjp' }
+        };
+
+        function openModal(id) {
+            const data = shops[id];
+            document.getElementById('modalTitle').innerText = data.title;
+            document.getElementById('modalAddr').innerText = data.addr;
+            document.getElementById('mapFrame').src = data.map;
+            document.getElementById('modal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal() {
+            document.getElementById('modal').classList.remove('show');
+            document.body.style.overflow = 'auto';
+            document.getElementById('mapFrame').src = '';
+        }
+        window.onclick = function(e) {
+            if (e.target == document.getElementById('modal')) closeModal();
+        }
+    </script>
+</body>
+</html>
